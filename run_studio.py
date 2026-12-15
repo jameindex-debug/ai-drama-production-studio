@@ -3,7 +3,7 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from datetime import datetime
-import json, os
+import json, os, hashlib
 
 ROOT = Path(__file__).resolve().parent
 APP = ROOT / 'AI_Drama_Production_Studio.html'
@@ -19,7 +19,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body)
     def do_GET(self):
         if self.path == '/__health':
-            return self._json(200, {'ok':True,'file':APP.name,'exists':APP.exists()})
+            return self._json(200, {'ok':True,'file':APP.name,'exists':APP.exists(),'sha256':hashlib.sha256(APP.read_bytes()).hexdigest().upper() if APP.exists() else None})
         return super().do_GET()
     def do_POST(self):
         if self.path != '/__update':

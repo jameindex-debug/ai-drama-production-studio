@@ -318,10 +318,66 @@ const UPDATE_TOKEN='drama-studio-local-update-2026';
 let pendingUpdateHtml=null;
 const updateUrlInput=$('githubRawUrl'),updateMessage=$('updateMessage'),updaterStatus=$('updaterStatus');
 updateUrlInput.value=localStorage.getItem('drama_github_raw_url')||'';
-async function updaterHealth(){try{let r=await fetch('/__health',{cache:'no-store'});if(!r.ok)throw Error('local updater unavailable');let j=await r.json();updaterStatus.textContent='UPDATER ONLINE';updateMessage.textContent='Local updater พร้อมใช้งาน · '+j.file;return true}catch(e){updaterStatus.textContent='UPDATER OFFLINE';updateMessage.textContent='ยังไม่ได้เปิดผ่าน run_studio.py กรุณาใช้คำสั่ง python run_studio.py แทน http.server';return false}}
-$('saveUpdateUrl').onclick=()=>{let u=updateUrlInput.value.trim();if(!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.html(?:\?.*)?$/.test(u)){toast('กรุณาใส่ GitHub Raw URL ที่ถูกต้องของไฟล์ .html');return}localStorage.setItem('drama_github_raw_url',u);toast('บันทึก GitHub URL แล้ว')};
-$('checkUpdate').onclick=async()=>{let u=updateUrlInput.value.trim()||localStorage.getItem('drama_github_raw_url')||'';if(!u){toast('กรุณาใส่ GitHub Raw URL ก่อน');return}if(!await updaterHealth())return;$('checkUpdate').disabled=true;$('installUpdate').disabled=true;pendingUpdateHtml=null;try{let r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('GitHub ตอบกลับ HTTP '+r.status);let html=await r.text();if(!html.includes('AI DRAMA PRODUCTION STUDIO')||!html.includes('</html>')||html.length<20000)throw Error('ไฟล์จาก GitHub ไม่ผ่านการตรวจสอบ');if(html===document.documentElement.outerHTML||html.trim()===document.documentElement.outerHTML.trim())throw Error('ไฟล์บน GitHub เหมือนเวอร์ชันปัจจุบัน');pendingUpdateHtml=html;$('installUpdate').disabled=false;updateMessage.textContent='พบไฟล์ HTML รุ่นใหม่ ('+Math.round(html.length/1024)+' KB) · พร้อมติดตั้งหลังสำรองไฟล์เดิม';toast('พบเวอร์ชันใหม่')}catch(e){updateMessage.textContent='ตรวจสอบไม่สำเร็จ: '+e.message;toast(e.message)}finally{$('checkUpdate').disabled=false}};
-$('installUpdate').onclick=async()=>{if(!pendingUpdateHtml)return;if(!confirm('ติดตั้งเวอร์ชันใหม่หรือไม่? ระบบจะสร้างไฟล์สำรอง .bak ก่อนแทนที่ไฟล์ปัจจุบัน'))return;$('installUpdate').disabled=true;try{let r=await fetch('/__update',{method:'POST',headers:{'Content-Type':'text/html; charset=utf-8','X-Update-Token':UPDATE_TOKEN},body:pendingUpdateHtml});let j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'ติดตั้งไม่สำเร็จ');updateMessage.textContent='ติดตั้งสำเร็จ · สำรองไฟล์เดิมไว้ที่ '+j.backup+' · กำลังโหลดเวอร์ชันใหม่';pendingUpdateHtml=null;setTimeout(()=>location.reload(),1200)}catch(e){updateMessage.textContent='ติดตั้งไม่สำเร็จ: '+e.message;$('installUpdate').disabled=false;toast(e.message)}};
+async function updaterHealth(){
+ try{
+  let r=await fetch('/__health',{cache:'no-store'});
+  if(!r.ok)throw Error('local updater unavailable');
+  let j=await r.json();
+  if(!j.ok||!j.sha256)throw Error('เซิร์ฟเวอร์ยังไม่รองรับ SHA-256 กรุณารีสตาร์ต run_studio.py');
+  updaterStatus.textContent='UPDATER ONLINE';
+  updateMessage.textContent='Local updater พร้อมใช้งาน · '+j.file;
+  return j;
+ }catch(e){
+  updaterStatus.textContent='UPDATER OFFLINE';
+  updateMessage.textContent='Updater ใช้งานไม่ได้: '+e.message;
+  return false;
+ }
+}
+async function sha256Hex(text){
+ const bytes=new TextEncoder().encode(text);
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+$('saveUpdateUrl').onclick=()=>{
+ let u=updateUrlInput.value.trim();
+ if(!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.html(?:\?.*)?$/.test(u)){
+  toast('กรุณาใส่ GitHub Raw URL ที่ถูกต้องของไฟล์ .html');return;
+ }
+ localStorage.setItem('drama_github_raw_url',u);
+ toast('บันทึก GitHub URL แล้ว');
+};
+$('checkUpdate').onclick=async()=>{
+ let u=updateUrlInput.value.trim()||localStorage.getItem('drama_github_raw_url')||'';
+ if(!u){toast('กรุณาใส่ GitHub Raw URL ก่อน');return;}
+ $('checkUpdate').disabled=true;
+ $('installUpdate').disabled=true;
+ pendingUpdateHtml=null;
+ try{
+  let health=await updaterHealth();
+  if(!health)throw Error('Local updater ไม่พร้อมใช้งาน');
+  let r=await fetch(u,{cache:'no-store'});
+  if(!r.ok)throw Error('GitHub ตอบกลับ HTTP '+r.status);
+  let html=await r.text();
+  if(!html.includes('AI DRAMA PRODUCTION STUDIO')||!html.toLowerCase().includes('</html>')||html.length<20000)
+   throw Error('ไฟล์จาก GitHub ไม่ผ่านการตรวจสอบ');
+  let remoteHash=await sha256Hex(html);
+  let localHash=String(health.sha256).toUpperCase();
+  if(remoteHash===localHash){
+   updateMessage.textContent='ไฟล์เป็นเวอร์ชันเดียวกัน · SHA-256 '+remoteHash.slice(0,16)+'…';
+   toast('ไม่มีเวอร์ชันใหม่ ไฟล์เหมือนกันทุกไบต์');
+   return;
+  }
+  pendingUpdateHtml=html;
+  $('installUpdate').disabled=false;
+  updateMessage.textContent='พบไฟล์ที่แตกต่างจากเครื่อง · '+Math.round(html.length/1024)+' KB · SHA-256 '+remoteHash.slice(0,16)+'…';
+  toast('พบไฟล์เวอร์ชันใหม่');
+ }catch(e){
+  updateMessage.textContent='ตรวจสอบไม่สำเร็จ: '+e.message;
+  toast(e.message);
+ }finally{
+  $('checkUpdate').disabled=false;
+ }
+};$('installUpdate').onclick=async()=>{if(!pendingUpdateHtml)return;if(!confirm('ติดตั้งเวอร์ชันใหม่หรือไม่? ระบบจะสร้างไฟล์สำรอง .bak ก่อนแทนที่ไฟล์ปัจจุบัน'))return;$('installUpdate').disabled=true;try{let r=await fetch('/__update',{method:'POST',headers:{'Content-Type':'text/html; charset=utf-8','X-Update-Token':UPDATE_TOKEN},body:pendingUpdateHtml});let j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'ติดตั้งไม่สำเร็จ');updateMessage.textContent='ติดตั้งสำเร็จ · สำรองไฟล์เดิมไว้ที่ '+j.backup+' · กำลังโหลดเวอร์ชันใหม่';pendingUpdateHtml=null;setTimeout(()=>location.reload(),1200)}catch(e){updateMessage.textContent='ติดตั้งไม่สำเร็จ: '+e.message;$('installUpdate').disabled=false;toast(e.message)}};
 updaterHealth();
 
 // UI wiring
