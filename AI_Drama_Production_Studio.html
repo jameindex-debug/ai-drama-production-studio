@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Drama Production Studio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#17223a;--line:#263550;--text:#eaf0ff;--muted:#8b9ab7;--cyan:#5eead4;--blue:#60a5fa;--purple:#a78bfa;--green:#4ade80;--amber:#fbbf24;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 30% 0%,#182747 0,#0b1020 45%);color:var(--text);font-family:'IBM Plex Sans Thai',sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1600px;margin:auto;padding:18px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#5eead4,#818cf8);display:grid;place-items:center;color:#071322;font-size:22px;font-weight:800;box-shadow:0 8px 30px #5eead433}
+.brand h1{font:700 20px 'Space Grotesk';margin:0;letter-spacing:.3px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#101a2d;padding:8px 12px;border-radius:999px;color:var(--muted);font-size:12px}
+.btn{border-radius:10px;padding:9px 13px;background:#243450;color:var(--text);font-weight:600;font-size:13px;transition:.2s}.btn:hover{filter:brightness(1.18);transform:translateY(-1px)}.btn.primary{background:linear-gradient(120deg,#0d9488,#2563eb);color:white}.btn.purple{background:linear-gradient(120deg,#7c3aed,#4f46e5)}.btn.ghost{background:transparent;border:1px solid var(--line)}.btn.small{padding:6px 9px;font-size:11px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.maincol,.sidecol{display:grid;gap:16px}.panel{background:linear-gradient(180deg,#151f35ee,#10182aee);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 12px 40px #0003}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #25334d}.panel-head h2{margin:0;font-size:14px;font-weight:700}.sub{color:var(--muted);font-size:11px}.panel-body{padding:14px 16px}
+.scene-wrap{height:500px;position:relative;background:radial-gradient(ellipse at 50% 45%,#243b5d,#111b30 72%);overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%}.scene-overlay{position:absolute;left:14px;top:14px;display:flex;gap:7px;flex-wrap:wrap;z-index:2}.scene-tag{background:#0b1429c9;border:1px solid #42557388;border-radius:8px;padding:6px 9px;font-size:11px;color:#cbd8f2;backdrop-filter:blur(8px)}
+.scene-footer{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.scene-footer span{font-size:11px;color:#b7c5df;text-shadow:0 2px 6px #000}
+.badge3d{background:#101a2eeF;border:1px solid #405477;border-radius:8px;padding:5px 8px;color:#eaf2ff;font:600 11px 'IBM Plex Sans Thai';white-space:nowrap;box-shadow:0 5px 18px #0006;transform:translateY(-8px)}.badge3d .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#4ade80;box-shadow:0 0 8px currentColor}.badge3d.busy .dot{background:#fbbf24;color:#fbbf24}.badge3d.idle .dot{background:#94a3b8;color:#94a3b8}
+.mode-switch{display:flex;gap:5px}.mode-switch .btn{padding:6px 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#101a2d;border:1px solid #263550;border-radius:12px;padding:12px}.stat small{color:var(--muted);font-size:11px}.stat strong{display:block;font:700 22px 'Space Grotesk';margin-top:4px}.stat em{font-style:normal;color:var(--cyan);font-size:10px}
+.feed{display:grid;gap:11px;max-height:270px;overflow:auto}.feed-item{display:grid;grid-template-columns:27px 1fr;gap:9px;align-items:start}.feed-icon{width:27px;height:27px;border-radius:8px;background:#1c3150;display:grid;place-items:center;font-size:13px}.feed-item p{margin:0;font-size:12px;line-height:1.45}.feed-item time{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.queue{display:grid;gap:8px}.task{display:flex;gap:9px;align-items:center;padding:8px 9px;background:#101a2c;border:1px solid #263550;border-radius:10px;font-size:12px}.check{width:19px;height:19px;border-radius:6px;border:1px solid #52627d;display:grid;place-items:center;color:#071322;font-size:12px;flex:none}.task.done .check{background:var(--green);border-color:var(--green)}.task.active{border-color:#3b82f6;background:#142747}.task small{display:block;color:var(--muted);font-size:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{background:transparent;color:var(--muted);padding:7px 10px;border-radius:8px;font-size:12px}.tab.active{background:#243754;color:#fff}
+.chatbox{display:flex;flex-direction:column;gap:10px}.messages{height:230px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:3px}.msg{max-width:90%;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.6;white-space:pre-wrap}.msg.ai{background:#1b2b47;border:1px solid #304563;align-self:flex-start}.msg.user{background:#075e62;align-self:flex-end}.msg .who{font-size:10px;color:#9eb4d4;margin-bottom:3px}.chat-input{display:flex;gap:8px}.chat-input textarea{flex:1;resize:vertical;min-height:42px;max-height:110px}
+textarea,input,select{background:#0c1527;color:var(--text);border:1px solid #30415e;border-radius:9px;padding:10px;outline:none;width:100%;font-size:12px}textarea:focus,input:focus,select:focus{border-color:#5eead4}
+.idea{display:grid;grid-template-columns:1fr auto;gap:9px}.idea textarea{min-height:70px}
+.output-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.output-card{background:#101a2c;border:1px solid #2a3b58;border-radius:11px;padding:12px;min-width:0}.output-card h3{font-size:12px;margin:0 0 8px;color:#a5c7ff}.output-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:210px;overflow:auto;color:#d5def0;font:11px/1.6 'IBM Plex Sans Thai';margin:0}.output-card .actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#030712c9;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:#131e33;border:1px solid #3a4d6d;border-radius:17px;padding:18px;box-shadow:0 20px 80px #0009}.modal-card h2{font-size:16px;margin:0 0 14px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:#aebbd2}.hint{font-size:10px;color:var(--muted);line-height:1.5}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.empty{color:var(--muted);font-size:12px;padding:15px;text-align:center}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e2e8f0;color:#0b1220;padding:10px 15px;border-radius:10px;font-size:12px;font-weight:600;z-index:20;display:none;box-shadow:0 8px 30px #0006}.toast.show{display:block}
+.character-card{background:#101a2c;border:1px solid #2a3b58;border-radius:11px;padding:12px;min-width:0}.character-card h3{margin:0 0 5px;font-size:14px;color:#b7d4ff}.character-card p{margin:4px 0;color:#9eacc5;font-size:11px;line-height:1.5}.character-card .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.char-preview{max-width:100%;max-height:140px;border-radius:9px;object-fit:contain;margin-top:8px}.locked-label{color:#4ade80;font-size:10px}.wardrobe-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#0c1527;border:1px solid #30415e;border-radius:8px;margin:5px 0;font-size:11px}.field input[type=checkbox]{width:auto}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.sidecol{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-wrap{height:440px}}
+@media(max-width:650px){.app{padding:10px}.sidecol{grid-template-columns:1fr}.scene-wrap{height:360px}.stats{grid-template-columns:repeat(2,1fr)}.output-grid{grid-template-columns:1fr}.idea{grid-template-columns:1fr}.brand h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="logo">✦</div><div><h1>AI DRAMA PRODUCTION STUDIO</h1><p>Chairman Control Center · Agent Hive Workspace</p></div></div>
+ <div class="top-actions"><span class="pill" id="apiStatus">● ยังไม่เชื่อมต่อ AI</span><button class="btn ghost" id="settingsBtn">⚙ ตั้งค่า API</button><button class="btn primary" id="newProductionTop">＋ สั่งผลิตงาน</button></div>
+</header>
+<div class="layout">
+ <main class="maincol">
+  <section class="panel" id="autoUpdaterPanel">
+   <div class="panel-head"><div><h2>🔄 AUTO UPDATE CENTER</h2><div class="sub">ตรวจสอบและติดตั้งเวอร์ชันจาก GitHub โดยไม่ต้องเปลี่ยนชื่อไฟล์เอง</div></div><span class="pill" id="updaterStatus">LOCAL UPDATER</span></div>
+   <div class="panel-body">
+    <div class="field"><label>GitHub Raw URL ของไฟล์ HTML รุ่นล่าสุด (public repository)</label><input id="githubRawUrl" placeholder="https://raw.githubusercontent.com/USERNAME/REPOSITORY/BRANCH/AI_Drama_Production_Studio.html"></div>
+    <div class="hint">ตั้งค่า URL ครั้งแรกครั้งเดียว จากนั้นกดตรวจสอบและติดตั้งได้จากหน้านี้ เซิร์ฟเวอร์จะสำรองไฟล์เดิมก่อนเขียนทับ ข้อมูลโปรเจกต์และ Character Bible ใน LocalStorage จะไม่ถูกลบ</div>
+    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="saveUpdateUrl">บันทึก URL</button><button class="btn" id="checkUpdate">ตรวจสอบเวอร์ชัน</button><button class="btn primary" id="installUpdate" disabled>ติดตั้งเวอร์ชันใหม่</button></div>
+    <div class="hint" id="updateMessage" style="margin-top:10px">ต้องเปิดเว็บผ่าน run_studio.py ก่อน ระบบอัปเดตจึงจะเขียนไฟล์ให้ได้</div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>🏢 3D ISOMETRIC OFFICE</h2><div class="sub">AI employees · Live workspace simulation</div></div><div class="mode-switch"><button class="btn small" id="dayBtn">☀ Day</button><button class="btn small ghost" id="nightBtn">☾ Night</button></div></div>
+   <div class="scene-wrap"><div class="scene-overlay"><span class="scene-tag">● STUDIO ONLINE</span><span class="scene-tag" id="sceneClock">LIVE · --:--:--</span></div><div id="scene"></div><div class="scene-footer"><span>AI Drama HQ / Floor 01</span><span>6 AI AGENTS · ISOMETRIC VIEW</span></div></div>
+  </section>
+  <section class="stats">
+   <div class="stat"><small>AI AGENTS</small><strong>06</strong><em>● 3D simulation only</em></div>
+   <div class="stat"><small>PRODUCTIONS</small><strong id="productionCount">00</strong><em>Saved projects</em></div>
+   <div class="stat"><small>WORKFLOW</small><strong id="workflowPercent">0%</strong><em>Current progress</em></div>
+   <div class="stat"><small>STUDIO MODE</small><strong id="modeLabel" style="font-size:17px">DAY</strong><em>Environment</em></div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>🧪 SYSTEM CAPABILITY AUDIT</h2><div class="sub">สถานะตามโค้ดที่ตรวจพบ ไม่ใช่สถานะที่ AI รายงาน</div></div><span class="pill">LOCAL BUILD AUDIT</span></div>
+   <div class="panel-body">
+    <div class="queue">
+     <div class="task done"><div class="check">✓</div><div>AI text generation<small>เชื่อมต่อ Gemini / OpenAI ตาม API Key ที่ตั้งค่า</small></div><span class="badge3d"><span class="dot"></span>มีโค้ด</span></div>
+     <div class="task done"><div class="check">✓</div><div>Project storage<small>ใช้ LocalStorage ในเบราว์เซอร์นี้ ไม่พบ IndexedDB</small></div><span class="badge3d"><span class="dot"></span>มีโค้ด</span></div>
+     <div class="task"><div class="check">!</div><div>Character Bible<small>AI สร้างข้อมูลตัวละครได้ แต่ยังไม่มีหน้าจัดการ/ล็อก reference ถาวร</small></div><span class="badge3d busy"><span class="dot"></span>บางส่วน</span></div>
+     <div class="task"><div class="check">!</div><div>Image / Voice / Video generation<small>ยังไม่พบการเชื่อมต่อ media API ในไฟล์นี้</small></div><span class="badge3d idle"><span class="dot"></span>ยังไม่มี</span></div>
+     <div class="task"><div class="check">!</div><div>Video rendering / publishing<small>ยังไม่มีระบบประกอบวิดีโอหรือเผยแพร่อัตโนมัติ</small></div><span class="badge3d idle"><span class="dot"></span>ยังไม่มี</span></div>
+    </div>
+    <p class="hint" style="margin-top:10px">หมายเหตุ: 3D office เป็นภาพจำลองทีมงาน ไม่ได้หมายความว่ามี Agent ทำงานเบื้องหลังจริง และ Export JSON/TXT คือส่งออกเอกสาร ไม่ใช่วิดีโอ</p>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>🎬 CHAIRMAN'S ROOM</h2><div class="sub">สนทนากับ CEO หรือสั่งผลิตละครจากไอเดียของคุณ</div></div><span class="pill">CHAIRMAN ACCESS</span></div>
+   <div class="panel-body chatbox">
+    <div class="messages" id="messages"><div class="msg ai"><div class="who">AI CEO · Welcome</div>สวัสดีครับท่านประธาน ผมพร้อมช่วยวางแผนและควบคุมการผลิตละคร AI วันนี้เราจะสร้างเรื่องอะไรดีครับ?</div></div>
+    <div class="chat-input"><textarea id="chatInput" placeholder="พิมพ์คุยกับ CEO เช่น ช่วยวางแผนละครแนวแฟนตาซี..." rows="2"></textarea><button class="btn purple" id="sendChat">ส่งข้อความ</button></div>
+    <div class="sub">แชตเรียก AI เพื่อสร้างข้อความเท่านั้น ไม่ได้สั่ง Agent หรือผลิตสื่อเบื้องหลัง</div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>🚀 NEW PRODUCTION ORDER</h2><div class="sub">สร้างเอกสาร Pre-production ด้วย AI (ยังไม่ใช่การเรนเดอร์สื่อ)</div></div><span class="pill">AI PIPELINE 6 STEPS</span></div>
+   <div class="panel-body"><div class="idea"><textarea id="ideaInput" placeholder="ใส่ไอเดียสั้น ๆ เช่น ละคร 3D แนวผจญภัยเกี่ยวกับเด็ก 6 คนที่ค้นพบเมืองลับใต้ทะเล ต้องการตอนแรกประมาณ 3 นาที..."></textarea><button class="btn primary" id="produceBtn">✦ สั่งผลิตงาน</button></div><p class="hint">AI จะสร้างแนวทางบริษัท, Character Lock, Location Lock, บทพูดและกล้องรายฉาก, Marketing Hook และรายงาน QC โดยบันทึกผลงานไว้ในเบราว์เซอร์นี้</p><div id="productionStatus" class="sub" style="margin-top:8px"></div></div>
+  </section>
+  <section class="panel" id="characterBiblePanel">
+   <div class="panel-head"><div><h2>🎭 CHARACTER BIBLE MANAGER</h2><div class="sub">ตัวละครหลัก 6 ตัว · ล็อกอัตลักษณ์ · จัดการชุด · ตัวละครรับเชิญ</div></div><span class="pill" id="characterCount">6 MAIN</span></div>
+   <div class="panel-body">
+    <div class="hint" style="margin-bottom:12px">ข้อมูลนี้บันทึกใน LocalStorage ของเบราว์เซอร์นี้ และจะแนบไปกับเอกสาร Pre-production ตอนใหม่ การล็อกเป็นกฎข้อมูลสำหรับ Prompt ไม่ใช่การรับประกันว่าโมเดลสร้างภาพจะรักษาหน้าได้เหมือนเดิม 100%</div>
+    <div class="tabs" style="margin-bottom:12px"><button class="tab active" id="mainCharactersTab">ตัวละครหลัก 6 ตัว</button><button class="tab" id="guestCharactersTab">ตัวละครรับเชิญ</button></div>
+    <div id="characterList" class="output-grid"></div>
+    <div id="characterEditor" style="display:none;margin-top:14px" class="output-card">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 id="characterEditorTitle">แก้ไขตัวละคร</h3><button class="btn small ghost" id="closeCharacterEditor">ปิด</button></div>
+     <div class="field"><label>ชื่อตัวละคร</label><input id="charName" maxlength="80"></div>
+     <div class="output-grid">
+      <div class="field"><label>อายุ / ช่วงวัย (ตามเรื่อง)</label><input id="charAge" maxlength="60" placeholder="ยังไม่กำหนด"></div>
+      <div class="field"><label>บุคลิก</label><input id="charPersonality" maxlength="500" placeholder="ระบุบุคลิก"></div>
+     </div>
+     <div class="field"><label>รูปลักษณ์ถาวร (ใบหน้า รูปร่าง สีผม จุดเด่น)</label><textarea id="charAppearance" rows="3" placeholder="บรรยายลักษณะที่ต้องคงเดิมทุกตอน"></textarea></div>
+     <div class="field"><label>Negative prompt / สิ่งที่ห้ามเปลี่ยน</label><textarea id="charNegative" rows="2" placeholder="เช่น ห้ามเปลี่ยนรูปหน้า สีตา ทรงผม และสัดส่วน"></textarea></div>
+     <div class="field"><label>Reference Image (รูปอ้างอิง สูงสุด 500 KB ต่อรูป)</label><input id="charReference" type="file" accept="image/png,image/jpeg,image/webp"><div id="charReferencePreview" class="hint">ยังไม่มีรูปอ้างอิง</div></div>
+     <div class="field"><label>ชุด / Wardrobe variants (แยกจากอัตลักษณ์)</label><div id="wardrobeList"></div><div style="display:flex;gap:7px;margin-top:7px"><input id="newWardrobe" placeholder="เช่น ชุดประจำวัน / ชุดผจญภัย"><button class="btn small" id="addWardrobe">＋ เพิ่มชุด</button></div></div>
+     <div class="field" id="lockField"><label><input id="charLocked" type="checkbox" style="width:auto;vertical-align:middle"> ล็อกอัตลักษณ์หลัก (ป้องกันแก้ไขช่องรูปลักษณ์โดยไม่ปลดล็อก)</label></div>
+     <div class="hint" id="lockHint"></div>
+     <div class="modal-actions"><button class="btn ghost" id="cancelCharacterEdit">ยกเลิก</button><button class="btn primary" id="saveCharacter">บันทึกตัวละคร</button></div>
+    </div>
+    <div class="actions" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="addGuestCharacter">＋ เพิ่มตัวละครรับเชิญ</button><button class="btn small ghost" id="exportBible">Export Character Bible</button><button class="btn small ghost" id="importBible">Import Character Bible</button><input id="importBibleFile" type="file" accept="application/json,.json" hidden></div>
+    <div class="hint" style="margin-top:8px">ตัวละครหลักถูกกำหนดไว้ 6 คน: Aria, Kaelen, Lyra, Zephyr, Ignis และ Vesper ส่วนตัวละครรับเชิญเพิ่มได้ตามต้องการ</div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>📚 PRODUCTION LIBRARY</h2><div class="sub">ผลงานที่สร้างและบันทึกไว้ในเครื่องนี้</div></div><div class="tabs"><button class="tab active" data-tab="latest">ล่าสุด</button><button class="tab" data-tab="all">ทั้งหมด</button></div></div>
+   <div class="panel-body" id="library"><div class="empty">ยังไม่มีผลงาน เริ่มจากใส่ไอเดียแล้วกด “สั่งผลิตงาน”</div></div>
+  </section>
+ </main>
+ <aside class="sidecol">
+  <section class="panel"><div class="panel-head"><div><h2>⚡ LIVE ACTIVITY FEED</h2><div class="sub">การเคลื่อนไหวของทีม AI</div></div><span class="badge3d"><span class="dot"></span>LIVE</span></div><div class="panel-body"><div class="feed" id="activityFeed"><div class="feed-item"><div class="feed-icon">👑</div><div><p><b>CEO</b> เปิดสตูดิโอและรอรับคำสั่ง</p><time>เมื่อสักครู่</time></div></div></div></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>☑ TASK QUEUE</h2><div class="sub">Production pipeline checklist</div></div><span class="pill" id="queueCount">0 / 6</span></div><div class="panel-body"><div class="queue" id="taskQueue"></div></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>👥 AI TEAM</h2><div class="sub">6 departments · Agent status</div></div></div><div class="panel-body" id="teamList"></div></section>
+  <section class="panel"><div class="panel-head"><div><h2>🧰 QUICK TOOLS</h2></div></div><div class="panel-body" style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn small ghost" id="viewLatest">ดูผลงานล่าสุด</button><button class="btn small ghost" id="exportJson">Export JSON</button><button class="btn small ghost" id="exportTxt">Export TXT</button><button class="btn small ghost" id="resetQueue">รีเซ็ต Queue</button></div></section>
+ </aside>
+</div>
+</div>
+<div class="modal" id="settingsModal"><div class="modal-card"><h2>⚙ AI PROVIDER SETTINGS</h2>
+ <div class="field"><label>เลือก AI Provider</label><select id="provider"><option value="gemini">Google Gemini (แนะนำสำหรับเริ่มต้น)</option><option value="openai">OpenAI API</option></select></div>
+ <div class="field"><label>Gemini API Key</label><input id="geminiKey" type="password" placeholder="วาง Gemini API Key"></div>
+ <div class="field"><label>Gemini Model</label><input id="geminiModel" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite"></div>
+ <div class="field"><label>OpenAI API Key</label><input id="openaiKey" type="password" placeholder="วาง OpenAI API Key"></div>
+ <div class="field"><label>OpenAI Model</label><input id="openaiModel" value="gpt-4.1-mini" placeholder="gpt-4.1-mini"></div>
+ <p class="hint">Key ถูกเก็บใน localStorage ของเบราว์เซอร์นี้เท่านั้น การเรียก API จากหน้าเว็บโดยตรงทำให้ Key มองเห็นได้ใน DevTools/Network และไม่เหมาะกับเว็บสาธารณะ ห้ามแชร์ไฟล์หรือเครื่องที่บันทึก Key ให้ผู้อื่นใช้</p>
+ <div class="modal-actions"><button class="btn ghost" id="closeSettings">ยกเลิก</button><button class="btn primary" id="saveSettings">บันทึกการตั้งค่า</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+
+const $=id=>document.getElementById(id);
+const tasks=['วางแผนและกำหนดแนวทางบริษัท','เขียนบทและโครงเรื่อง','ล็อกหน้าตัวละครและสถานที่','จัดมุมกล้องและเสียง','คิดชื่อคลิปและ Hook การตลาด','ตรวจสอบคุณภาพ (QC)'];
+const agents=[
+ {name:'CEO',role:'ประธานเจ้าหน้าที่บริหาร',emoji:'👑',desk:[-5,0,-3],color:0x60a5fa},
+ {name:'Scriptwriter',role:'นักเขียนบท',emoji:'✍️',desk:[-2.8,0,-3],color:0xfbbf24},
+ {name:'Character & Location Locker',role:'ล็อกตัวละครและฉาก',emoji:'🎭',desk:[0,0,-3],color:0xa78bfa},
+ {name:'Camera & Audio',role:'กล้องและเสียง',emoji:'🎥',desk:[2.8,0,-3],color:0x5eead4},
+ {name:'Marketing',role:'การตลาด',emoji:'📣',desk:[-1.5,0,2.4],color:0xfb7185},
+ {name:'QC',role:'ตรวจสอบคุณภาพ',emoji:'🔍',desk:[2,0,2.4],color:0x4ade80}
+];
+let projects=JSON.parse(localStorage.getItem('drama_projects')||'[]');
+let queueState=Array(6).fill(false),currentProject=null,libraryTab='latest',isNight=false;
+let cfg=JSON.parse(localStorage.getItem('drama_cfg')||'{}');if(cfg.geminiModel==='gemini-2.5-flash'){cfg.geminiModel='gemini-3.5-flash-lite';localStorage.setItem('drama_cfg',JSON.stringify(cfg));}
+
+// Character Bible Manager: persistent structured data, separate identity and wardrobe.
+const MAIN_CHARACTER_NAMES=['Aria','Kaelen','Lyra','Zephyr','Ignis','Vesper'];
+const defaultBible={main:MAIN_CHARACTER_NAMES.map((name,i)=>({id:'main-'+(i+1),name,age:'ยังไม่กำหนด',personality:'',appearance:'',negative:'ห้ามเปลี่ยนใบหน้า รูปร่าง สีผิว สีตา และลักษณะประจำตัว',reference:'',wardrobe:[],locked:false,kind:'main'})),guests:[]};
+let characterBible=(()=>{try{let x=JSON.parse(localStorage.getItem('drama_character_bible')||'null');if(!x||!Array.isArray(x.main)||x.main.length!==6||!Array.isArray(x.guests))return structuredClone(defaultBible);return x}catch{return structuredClone(defaultBible)}})();
+let editingCharacter=null,characterTab='main';
+function saveBible(){try{localStorage.setItem('drama_character_bible',JSON.stringify(characterBible));return true}catch(e){toast('บันทึกไม่สำเร็จ: พื้นที่ LocalStorage อาจเต็ม กรุณาลดขนาดรูปอ้างอิง');return false}}
+function currentCharacter(){if(!editingCharacter)return null;return editingCharacter.kind==='main'?characterBible.main.find(x=>x.id===editingCharacter.id):characterBible.guests.find(x=>x.id===editingCharacter.id)}
+function renderCharacters(){
+ const arr=characterTab==='main'?characterBible.main:characterBible.guests;
+ $('characterCount').textContent=characterBible.main.length+' MAIN · '+characterBible.guests.length+' GUEST';
+ $('mainCharactersTab').classList.toggle('active',characterTab==='main');$('guestCharactersTab').classList.toggle('active',characterTab==='guest');
+ $('addGuestCharacter').style.display=characterTab==='guest'?'inline-block':'none';
+ $('characterList').innerHTML=arr.length?arr.map(c=>`<div class="character-card"><h3>${escapeHtml(c.name||'ยังไม่มีชื่อ')}</h3><div class="sub">${c.kind==='main'?'MAIN CHARACTER':'GUEST CHARACTER'} · ${c.locked?'<span class="locked-label">● IDENTITY LOCKED</span>':'ยังไม่ล็อก'}</div><p>${escapeHtml(c.personality||'ยังไม่ได้ระบุบุคลิก')}</p><p>${escapeHtml(c.appearance||'ยังไม่ได้กำหนดรูปลักษณ์ถาวร')}</p><p>Wardrobe: ${(c.wardrobe||[]).length} แบบ · ${c.reference?'มีรูปอ้างอิง':'ไม่มีรูปอ้างอิง'}</p>${c.reference?`<img class="char-preview" src="${c.reference}" alt="Reference ${escapeHtml(c.name)}">`:''}<div class="actions"><button class="btn small" data-edit-char="${c.id}">แก้ไข / ดูข้อมูล</button>${c.kind==='guest'?`<button class="btn small ghost" data-delete-char="${c.id}">ลบ</button>`:''}</div></div>`).join(''):'<div class="empty">ยังไม่มีตัวละครรับเชิญ กด “เพิ่มตัวละครรับเชิญ” เพื่อสร้าง</div>';
+ $('characterList').querySelectorAll('[data-edit-char]').forEach(b=>b.onclick=()=>openCharacterEditor(b.dataset.editChar,characterTab));
+ $('characterList').querySelectorAll('[data-delete-char]').forEach(b=>b.onclick=()=>{if(confirm('ลบตัวละครรับเชิญนี้หรือไม่?')){characterBible.guests=characterBible.guests.filter(c=>c.id!==b.dataset.deleteChar);saveBible();renderCharacters();}});
+}
+function openCharacterEditor(id,kind){
+ characterTab=kind;editingCharacter={id,kind};let c=currentCharacter();if(!c)return;
+ $('characterEditor').style.display='block';$('characterEditorTitle').textContent=(kind==='main'?'ตัวละครหลัก: ':'ตัวละครรับเชิญ: ')+c.name;
+ $('charName').value=c.name||'';$('charAge').value=c.age||'';$('charPersonality').value=c.personality||'';$('charAppearance').value=c.appearance||'';$('charNegative').value=c.negative||'';$('charLocked').checked=!!c.locked;
+ $('charReferencePreview').innerHTML=c.reference?`<img class="char-preview" src="${c.reference}" alt="Reference">`:'ยังไม่มีรูปอ้างอิง';
+ const identityDisabled=!!c.locked;
+ ['charName','charAge','charPersonality','charAppearance','charNegative','charReference'].forEach(id=>$(id).disabled=identityDisabled);
+ $('lockHint').textContent=identityDisabled?'อัตลักษณ์ถูกล็อกอยู่: ปลดล็อกก่อนจึงจะแก้ไขข้อมูลตัวตนได้ ชุดยังเพิ่ม/ลบได้ตามปกติ':'แก้ไขข้อมูลได้ เมื่อบันทึกและเปิดล็อกแล้ว ช่องข้อมูลอัตลักษณ์จะถูกปิด';
+ renderWardrobe(c);$('characterEditor').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderWardrobe(c){$('wardrobeList').innerHTML=(c.wardrobe||[]).map((w,i)=>`<div class="wardrobe-item"><span>${escapeHtml(w)}</span><button class="btn small ghost" data-remove-wardrobe="${i}">ลบ</button></div>`).join('')||'<div class="hint">ยังไม่มีชุดที่บันทึก</div>';$('wardrobeList').querySelectorAll('[data-remove-wardrobe]').forEach(b=>b.onclick=()=>{let ch=currentCharacter();ch.wardrobe.splice(Number(b.dataset.removeWardrobe),1);saveBible();renderWardrobe(ch);});}
+function closeCharacterEditor(){$('characterEditor').style.display='none';editingCharacter=null;$('charReference').value='';}
+function addGuest(){let id='guest-'+(crypto.randomUUID?.()||Date.now());characterBible.guests.push({id,name:'Guest '+(characterBible.guests.length+1),age:'ยังไม่กำหนด',personality:'',appearance:'',negative:'',reference:'',wardrobe:[],locked:false,kind:'guest'});saveBible();characterTab='guest';renderCharacters();openCharacterEditor(id,'guest');}
+$('mainCharactersTab').onclick=()=>{characterTab='main';closeCharacterEditor();renderCharacters()};
+$('guestCharactersTab').onclick=()=>{characterTab='guest';closeCharacterEditor();renderCharacters()};
+$('addGuestCharacter').onclick=addGuest;
+$('closeCharacterEditor').onclick=closeCharacterEditor;$('cancelCharacterEdit').onclick=closeCharacterEditor;
+$('charLocked').onchange=()=>{const c=currentCharacter();if(!c)return;const locked=$('charLocked').checked;['charName','charAge','charPersonality','charAppearance','charNegative','charReference'].forEach(id=>$(id).disabled=locked);$('lockHint').textContent=locked?'เมื่อบันทึก ข้อมูลอัตลักษณ์จะถูกล็อก':'ปลดล็อกแล้ว สามารถแก้ไขอัตลักษณ์ได้';};
+$('addWardrobe').onclick=()=>{let c=currentCharacter(),v=$('newWardrobe').value.trim();if(!c||!v)return;if(!c.wardrobe.includes(v))c.wardrobe.push(v);$('newWardrobe').value='';saveBible();renderWardrobe(c);};
+$('charReference').onchange=async e=>{let f=e.target.files?.[0];if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){toast('รองรับ PNG, JPG หรือ WEBP เท่านั้น');e.target.value='';return}if(f.size>500*1024){toast('รูปใหญ่เกิน 500 KB กรุณาย่อขนาดก่อน');e.target.value='';return}let data=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});$('charReferencePreview').innerHTML=`<img class="char-preview" src="${data}" alt="Reference preview">`;e.target.dataset.pending=data;};
+$('saveCharacter').onclick=()=>{let c=currentCharacter();if(!c)return;let lockedAtOpen=!!c.locked;if(!lockedAtOpen){c.name=$('charName').value.trim()||c.name;c.age=$('charAge').value.trim();c.personality=$('charPersonality').value.trim();c.appearance=$('charAppearance').value.trim();c.negative=$('charNegative').value.trim();let data=$('charReference').dataset.pending;if(data)c.reference=data;}c.locked=$('charLocked').checked;if(!saveBible())return;delete $('charReference').dataset.pending;renderCharacters();closeCharacterEditor();toast('บันทึก Character Bible แล้ว');addActivity('Character Bible','อัปเดตข้อมูลตัวละคร '+c.name);};
+$('exportBible').onclick=()=>download('AI_Drama_Character_Bible.json',JSON.stringify(characterBible,null,2),'application/json');
+$('importBible').onclick=()=>$('importBibleFile').click();
+$('importBibleFile').onchange=async e=>{let f=e.target.files?.[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.main)||data.main.length!==6||!Array.isArray(data.guests))throw new Error('โครงสร้างไม่ถูกต้อง: ต้องมีตัวละครหลัก 6 คนและรายการ Guest');if(data.main.some((c,i)=>c.kind!=='main'||!c.id||!c.name))throw new Error('ข้อมูลตัวละครหลักไม่ครบ');characterBible=data;if(!saveBible())return;renderCharacters();toast('นำเข้า Character Bible แล้ว')}catch(err){toast('Import ไม่สำเร็จ: '+err.message)}finally{e.target.value=''}};
+function characterBiblePrompt(){return JSON.stringify({main:characterBible.main.map(({id,name,age,personality,appearance,negative,wardrobe,locked})=>({id,name,age,personality,identity_lock:locked,permanent_appearance:appearance,negative_prompt:negative,wardrobe})),guests:characterBible.guests.map(({id,name,age,personality,appearance,negative,wardrobe,locked})=>({id,name,age,personality,identity_lock:locked,permanent_appearance:appearance,negative_prompt:negative,wardrobe}))},null,2)}
+renderCharacters();
+
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function timeNow(){return new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function addActivity(who,what){const item=document.createElement('div');item.className='feed-item';item.innerHTML=`<div class="feed-icon">${agents.find(a=>a.name===who)?.emoji||'⚙️'}</div><div><p><b>${who}</b> ${escapeHtml(what)}</p><time>${timeNow()}</time></div>`;$('activityFeed').prepend(item);while($('activityFeed').children.length>15)$('activityFeed').lastElementChild.remove()}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderQueue(){let done=queueState.filter(Boolean).length;$('taskQueue').innerHTML=tasks.map((t,i)=>`<div class="task ${queueState[i]?'done':''} ${!queueState[i]&&queueState.findIndex(x=>!x)===i?'active':''}"><div class="check">${queueState[i]?'✓':''}</div><div>${i+1}. ${t}<small>${queueState[i]?'Completed':queueState.findIndex(x=>!x)===i?'In progress':'Waiting'}</small></div></div>`).join('');$('queueCount').textContent=`${done} / 6`;$('workflowPercent').textContent=Math.round(done/6*100)+'%'}
+function renderTeam(){ $('teamList').innerHTML=agents.map(a=>`<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #263550"><span style="font-size:19px">${a.emoji}</span><div style="flex:1"><b style="font-size:11px">${a.name}</b><div class="sub">${a.role}</div></div><span class="badge3d idle" id="status-${agents.indexOf(a)}"><span class="dot"></span>พร้อม</span></div>`).join('')}
+function updateApiStatus(){let ok=cfg.provider==='openai'?!!cfg.openaiKey:!!cfg.geminiKey;$('apiStatus').textContent=ok?'● AI KEY พร้อมใช้งาน':'● ยังไม่เชื่อมต่อ AI';$('apiStatus').style.color=ok?'#4ade80':'#fbbf24'}
+function renderLibrary(){let arr=libraryTab==='latest'?projects.slice(0,3):projects;if(!arr.length){$('library').innerHTML='<div class="empty">ยังไม่มีผลงาน เริ่มจากใส่ไอเดียแล้วกด “สั่งผลิตงาน”</div>';return}
+$('library').innerHTML=arr.map(p=>`<div class="output-card" style="margin-bottom:10px"><h3>${escapeHtml(p.title||'Untitled Production')}</h3><div class="sub">${escapeHtml(p.created||'')} · ${escapeHtml(p.idea||'').slice(0,120)}</div><div class="actions"><button class="btn small" data-open="${p.id}">เปิดผลงาน</button><button class="btn small ghost" data-json="${p.id}">JSON</button><button class="btn small ghost" data-txt="${p.id}">TXT</button></div></div>`).join('');
+$('library').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showProject(b.dataset.open));$('library').querySelectorAll('[data-json]').forEach(b=>b.onclick=()=>downloadProject(b.dataset.json,'json'));$('library').querySelectorAll('[data-txt]').forEach(b=>b.onclick=()=>downloadProject(b.dataset.txt,'txt'))}
+function showProject(id){let p=projects.find(x=>x.id===id);if(!p)return;currentProject=p;renderProject(p);document.querySelector('.panel:last-child')?.scrollIntoView({behavior:'smooth'})}
+function renderProject(p){let o=p.output||{};$('library').innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px"><div><b>${escapeHtml(p.title||'Production')}</b><div class="sub">${escapeHtml(p.created||'')}</div></div><button class="btn small ghost" id="backLibrary">← กลับ</button></div><div class="output-grid">${Object.entries({'แนวทางบริษัท':o.company_direction,'Character Lock':o.character_lock,'Location Lock':o.location_lock,'บทพูดและมุมกล้อง':o.scenes,'Marketing Hook':o.marketing,'QC Report':o.qc}).map(([k,v])=>`<div class="output-card"><h3>${k}</h3><pre>${escapeHtml(typeof v==='string'?v:JSON.stringify(v,null,2)||'ไม่มีข้อมูล')}</pre><div class="actions"><button class="btn small ghost" data-copy="${encodeURIComponent(typeof v==='string'?v:JSON.stringify(v,null,2)||'')}">Copy</button></div></div>`).join('')}</div><div class="actions" style="margin-top:12px"><button class="btn small" id="exportThisJson">Export JSON</button><button class="btn small" id="exportThisTxt">Export TXT</button></div>`;
+$('backLibrary').onclick=renderLibrary;$('library').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(decodeURIComponent(b.dataset.copy)));$('exportThisJson').onclick=()=>downloadProject(p.id,'json');$('exportThisTxt').onclick=()=>downloadProject(p.id,'txt')}
+function copyText(s){navigator.clipboard?.writeText(s).then(()=>toast('คัดลอกแล้ว')).catch(()=>toast('เบราว์เซอร์ไม่อนุญาตให้คัดลอก'))}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function downloadProject(id,kind){let p=projects.find(x=>x.id===id);if(!p)return;let content=kind==='json'?JSON.stringify(p,null,2):`AI DRAMA PRODUCTION STUDIO\n${p.title}\nIdea: ${p.idea}\n\n`+Object.entries(p.output||{}).map(([k,v])=>`===== ${k} =====\n${typeof v==='string'?v:JSON.stringify(v,null,2)}`).join('\n\n');download((p.title||'production').replace(/[^\wก-๙-]+/g,'_')+'.'+(kind==='json'?'json':'txt'),content,kind==='json'?'application/json':'text/plain')}
+function saveProjects(){localStorage.setItem('drama_projects',JSON.stringify(projects));$('productionCount').textContent=String(projects.length).padStart(2,'0');renderLibrary()}
+function setStep(i){queueState[i]=true;renderQueue();$('status-'+i)?.classList.remove('idle');$('status-'+i)?.classList.add('busy');}
+function setAgentStatus(i,label,cls='busy'){let el=$('status-'+i);if(el){el.className='badge3d '+cls;el.innerHTML=`<span class="dot"></span>${label}`}}
+function setProgress(n){queueState=tasks.map((_,i)=>i<n);renderQueue()}
+function getPrompt(idea){return `คุณคือทีมผู้บริหารสตูดิโอผลิตละคร AI ระดับมืออาชีพ ให้สร้างเอกสาร pre-production ที่นำไปใช้งานต่อได้จริง จากไอเดียนี้: "${idea}"\nข้อมูล Character Bible ที่ผู้ใช้กำหนด (ให้ยึดข้อมูลนี้เป็นหลัก ห้ามเปลี่ยนอัตลักษณ์ที่ล็อก):\n${characterBiblePrompt()}\nตอบเป็น JSON ที่ถูกต้องเท่านั้น โดยมี keys: company_direction, character_lock, location_lock, scenes, marketing, qc\nข้อกำหนด:\n- company_direction: แนวทางบริษัท, กลุ่มเป้าหมาย, รูปแบบซีรีส์, tone, กฎความต่อเนื่อง\n- character_lock: Character Bible ตัวละครหลัก 6 คน มีชื่อ อายุโดยประมาณ บุคลิก รูปลักษณ์ที่คงที่ เสื้อผ้าที่เปลี่ยนได้ และ negative prompt ป้องกันหน้า/ตัวตนเปลี่ยน\n- location_lock: สถานที่หลัก พร้อม visual prompt, แสง, สี, layout และ continuity lock\n- scenes: อย่างน้อย 5 ฉาก แต่ละฉากมี scene, duration, dialogue_th, camera, movement, audio, visual_prompt\n- marketing: ชื่อคลิป, hook 3 แบบ, caption, hashtags, CTA และเวอร์ชัน Shorts/Reels\n- qc: checklist continuity, dialogue, pacing, visual consistency, audio, platform suitability, score 0-100, issues, fixes\nตอบภาษาไทยให้ครบถ้วน ห้ามใส่ markdown code fence`}
+
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+function apiErrorMessage(status,message){
+ const m=String(message||'');
+ if(status===503||status===502||status===504)return 'Gemini กำลังมีผู้ใช้งานหนาแน่นหรือบริการขัดข้องชั่วคราว ระบบลองใหม่ให้อัตโนมัติแล้ว แต่ยังไม่สำเร็จ กรุณารอสักครู่แล้วลองอีกครั้ง';
+ if(status===429)return 'คำขอเกินโควตาหรือเรียกใช้งานถี่เกินไป กรุณารอให้โควตารีเซ็ตแล้วลองใหม่';
+ if(status===400)return 'คำขอไม่ถูกต้อง: '+m;
+ if(status===401||status===403)return 'API Key ไม่มีสิทธิ์ใช้งานหรือไม่ถูกต้อง กรุณาตรวจสอบ Key และการตั้งค่า API';
+ return m||('Gemini API error ('+status+')');
+}
+async function fetchWithRetry(url,options,label='Gemini'){
+ const delays=[2000,5000,10000];let lastError;
+ for(let attempt=0;attempt<=delays.length;attempt++){
+  let controller=new AbortController();let timeout=setTimeout(()=>controller.abort(),90000);
+  try{
+   let response=await fetch(url,{...options,signal:controller.signal});clearTimeout(timeout);
+   let body=await response.json().catch(()=>({}));
+   if(response.ok)return body;
+   let message=body.error?.message||body.message||('HTTP '+response.status);
+   if(![429,500,502,503,504].includes(response.status))throw new Error(apiErrorMessage(response.status,message));
+   lastError=new Error(apiErrorMessage(response.status,message));
+  }catch(err){clearTimeout(timeout);if(err.name==='AbortError')lastError=new Error(label+' ใช้เวลานานเกิน 90 วินาที');else lastError=err;
+   if(err.message&&/API Key|คำขอไม่ถูกต้อง|ไม่มีสิทธิ์ใช้งาน/.test(err.message))throw err;
+   if(attempt===delays.length)break;
+  }
+  if(attempt<delays.length){if($('productionStatus'))$('productionStatus').textContent=`${label} ยังไม่พร้อม กำลังลองใหม่ ${attempt+1}/${delays.length}...`;await wait(delays[attempt]);}
+ }
+ throw lastError||new Error(label+' ไม่สามารถเชื่อมต่อได้');
+}
+async function callAI(prompt,system='คุณคือ AI CEO ของสตูดิโอผลิตละคร AI ตอบภาษาไทย กระชับและนำไปทำงานได้จริง'){
+ if(cfg.provider==='openai'){
+  if(!cfg.openaiKey)throw new Error('กรุณาใส่ OpenAI API Key ในตั้งค่าก่อน');
+  let j=await fetchWithRetry('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.openaiKey},body:JSON.stringify({model:cfg.openaiModel||'gpt-4.1-mini',messages:[{role:'system',content:system},{role:'user',content:prompt}],temperature:.7})},'OpenAI');
+  return j.choices?.[0]?.message?.content||'ไม่มีคำตอบ';
+ }else{
+  if(!cfg.geminiKey)throw new Error('กรุณาใส่ Gemini API Key ในตั้งค่าก่อน');
+  let model=cfg.geminiModel||'gemini-3.5-flash-lite';
+  if(model==='gemini-2.5-flash')model='gemini-3.5-flash-lite';
+  let j=await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})},'Gemini');
+  let answer=j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('\n');
+  if(!answer)throw new Error(j.promptFeedback?.blockReason?'คำขอถูกระบบความปลอดภัยของ Gemini ระงับ':'Gemini ส่งคำตอบว่างกลับมา');
+  return answer;
+ }
+}
+function parseOutput(raw){let s=raw.trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();let a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a)s=s.slice(a,b+1);return JSON.parse(s)}
+async function produce(){
+ let idea=$('ideaInput').value.trim();
+ if(!idea){toast('กรุณาใส่ไอเดียก่อน');return}
+ if(!(cfg.provider==='openai'?cfg.openaiKey:cfg.geminiKey)){toast('กรุณาตั้งค่า API Key ก่อน');$('settingsModal').classList.add('show');return}
+ $('produceBtn').disabled=true;$('productionStatus').textContent='กำลังส่งคำขอสร้างเอกสารบทละครไปยัง AI...';queueState.fill(false);renderQueue();
+ agents.forEach((a,i)=>setAgentStatus(i,'รอทำงาน','idle'));setAgentStatus(0,'กำลังเรียก AI');addActivity('CEO','รับคำสั่งสร้างเอกสาร: '+idea.slice(0,55));
+ try{
+  let raw=await callAI(getPrompt(idea),'คุณคือทีมวางแผนก่อนการผลิตของ AI Drama Production Studio สร้างผลลัพธ์ภาษาไทยในรูป JSON ตาม schema อย่างครบถ้วน งานนี้เป็นเอกสาร pre-production เท่านั้น ห้ามอ้างว่าสร้างภาพ เสียง หรือวิดีโอแล้ว');
+  $('productionStatus').textContent='AI ตอบกลับแล้ว กำลังตรวจรูปแบบข้อมูล...';
+  let output=parseOutput(raw);
+  for(const key of ['company_direction','character_lock','location_lock','scenes','marketing','qc']) if(!(key in output)) throw new Error('ข้อมูล AI ไม่ครบ: ไม่พบ '+key+' — ยังไม่บันทึกเป็นงานสำเร็จ');
+  let p={id:crypto.randomUUID?.()||String(Date.now()),title:output.marketing?.title||output.marketing?.ชื่อคลิป||'AI Drama Production '+new Date().toLocaleDateString('th-TH'),idea,created:new Date().toLocaleString('th-TH'),provider:cfg.provider,character_bible:JSON.parse(characterBiblePrompt()),output,raw,production_status:{script:'generated',image:'not_implemented',voice:'not_implemented',video:'not_implemented',render:'not_implemented'}};
+  projects.unshift(p);saveProjects();currentProject=p;setProgress(2);setAgentStatus(0,'เอกสารพร้อม','');setAgentStatus(1,'เอกสารพร้อม','');
+  agents.slice(2).forEach((a,i)=>setAgentStatus(i+2,'รอพัฒนา','idle'));
+  addActivity('CEO','สร้างและตรวจสอบเอกสาร Pre-production สำเร็จ');
+  $('productionStatus').textContent='✓ สร้างเอกสาร Pre-production และบันทึกใน LocalStorage แล้ว · ภาพ/เสียง/วิดีโอยังไม่ได้สร้าง';
+  renderProject(p);toast('บันทึกเอกสาร Pre-production แล้ว');
+ }catch(e){$('productionStatus').textContent='ไม่สำเร็จ: '+e.message;addActivity('CEO','งานไม่สำเร็จ: '+e.message);toast(e.message);agents.forEach((a,i)=>setAgentStatus(i,'พร้อม','idle'))}
+ finally{$('produceBtn').disabled=false}
+}
+async function sendChat(){let msg=$('chatInput').value.trim();if(!msg)return;$('chatInput').value='';appendMsg('user','ท่านประธาน',msg);$('sendChat').disabled=true;try{let answer=await callAI(msg,'คุณคือ AI CEO ของ AI Drama Production Studio สนทนากับประธานบริษัท ตอบภาษาไทย เป็นมิตร เป็นมืออาชีพ ให้คำแนะนำที่ลงมือทำได้จริง และอ้างอิงระบบผลิตละคร AI');appendMsg('ai','AI CEO',answer);addActivity('CEO','ตอบข้อความประธานบริษัทแล้ว')}catch(e){appendMsg('ai','ระบบ',e.message);toast(e.message)}finally{$('sendChat').disabled=false}}
+function appendMsg(type,who,txt){let d=document.createElement('div');d.className='msg '+type;let w=document.createElement('div');w.className='who';w.textContent=who;let t=document.createElement('div');t.textContent=txt;d.append(w,t);$('messages').append(d);$('messages').scrollTop=$('messages').scrollHeight}
+
+// Three.js isometric office
+const mount=$('scene'),scene=new THREE.Scene();scene.background=new THREE.Color(0x17253e);scene.fog=new THREE.Fog(0x17253e,18,34);
+const camera=new THREE.OrthographicCamera(-10,10,7.2,-7.2,.1,100);camera.position.set(11,13,15);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(mount.clientWidth,mount.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+const badgeLayer=document.createElement('div');badgeLayer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';mount.appendChild(badgeLayer);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x53627d,2));
+const keyLight=new THREE.DirectionalLight(0xffffff,2.3);keyLight.position.set(-6,12,7);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);scene.add(keyLight);
+const floorMat=new THREE.MeshStandardMaterial({color:0x52647d,roughness:.8});const floor=new THREE.Mesh(new THREE.BoxGeometry(14,.35,11),floorMat);floor.position.y=-.2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(14,14,0x91a9c8,0x7387a6);grid.position.y=-.015;grid.material.transparent=true;grid.material.opacity=.16;scene.add(grid);
+function mat(color,rough=.65,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+const wallMat=mat(0x263c5b),trim=mat(0x6d85a7);
+function box(parent,w,h,d,x,y,z,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+box(scene,14,.3,.25,0,1.5,-5.4,wallMat);box(scene,.25,1.8,11,-7,0.6,0,wallMat);
+box(scene,14,.12,.12,0,1.68,-5.35,trim);
+for(let i=0;i<4;i++){let win=box(scene,2.2,1.05,.06,-4.7+i*3.05,.78,-5.22,mat(0x5c9ac0,.25,.1));win.material.emissive=new THREE.Color(0x153a56);win.material.emissiveIntensity=.3;}
+function makeDesk(x,z,idx){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,1.65,.18,1.05,0,.85,0,mat(0x8b684c));for(let sx of [-.65,.65])for(let sz of [-.38,.38])box(g,.09,.82,.09,sx,.4,sz,mat(0x594635));let mon=box(g,.65,.48,.08,0,1.24,-.18,mat(0x17212e,.25,.2));box(g,.72,.55,.06,0,1.25,-.23,mat(0x344a66,.2,.2));let screen=box(g,.56,.34,.015,0,1.25,-.195,mat([0x236a8b,0x7652a5,0x256b64,0x5c4d8c,0x8b4662,0x286e7c][idx]));screen.material.emissive=screen.material.color;screen.material.emissiveIntensity=.5;box(g,.16,.18,.16,0,1.05,-.1,mat(0x64748b));box(g,.42,.045,.3,0,.98,.24,mat(0x334155));return g}
+agents.forEach((a,i)=>makeDesk(a.desk[0],a.desk[2],i));
+function makePlant(x,z){let pot= new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,.4,8),mat(0x9a684f));pot.position.set(x,.2,z);scene.add(pot);for(let i=0;i<5;i++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.12,.7,6),mat(0x3c9a76));leaf.position.set(x+(Math.random()-.5)*.3,.68,z+(Math.random()-.5)*.3);leaf.rotation.z=(Math.random()-.5)*.7;scene.add(leaf)}}makePlant(5,3.7);makePlant(-5,3.8);
+const characterGroups=[];
+function makeCharacter(a,i){let g=new THREE.Group();scene.add(g);let bodyMat=mat(a.color),skin=mat(0xf1c7a4),dark=mat(0x263348),pants=mat(0x35445d);let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.48,4,8),bodyMat);torso.position.y=.83;torso.castShadow=true;g.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),skin);head.position.y=1.45;head.castShadow=true;g.add(head);let hair=new THREE.Mesh(new THREE.SphereGeometry(.235,16,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.51;g.add(hair);for(let s of [-1,1]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.35,3,6),pants);leg.position.set(s*.12,.28,0);g.add(leg);let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.065,.32,3,6),skin);arm.position.set(s*.29,.91,0);arm.rotation.z=s*.2;g.add(arm)}let label=document.createElement('div');label.className='badge3d idle';label.innerHTML=`<span class="dot"></span>${a.name}`;badgeLayer.appendChild(label);g.userData={label,home:new THREE.Vector3(a.desk[0]+(i%2?-.1:.1),0,a.desk[2]+1.05),phase:i*1.8,legs:g.children.filter((o,j)=>j>=3&&j<=4)};g.position.copy(g.userData.home);characterGroups.push(g)}
+agents.forEach(makeCharacter);
+function setNight(n){isNight=n;scene.background=new THREE.Color(n?0x080c20:0x17253e);scene.fog.color.copy(scene.background);keyLight.intensity=n?.55:2.3;keyLight.color.set(n?0x879cff:0xffffff);scene.children.forEach(o=>{if(o.isMesh&&o.material?.emissive)o.material.emissiveIntensity=n?.85:.35});$('modeLabel').textContent=n?'NIGHT':'DAY';$('dayBtn').classList.toggle('ghost',n);$('nightBtn').classList.toggle('ghost',!n)}
+$('dayBtn').onclick=()=>setNight(false);$('nightBtn').onclick=()=>setNight(true);
+let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();characterGroups.forEach((g,i)=>{let p=g.userData;let moving=Math.sin(t*.35+p.phase)>.35;let target=moving?new THREE.Vector3(agents[i].desk[0]+Math.sin(t*.3+p.phase)*.9,0,agents[i].desk[2]+1.3+Math.cos(t*.3+p.phase)*.55):p.home;g.position.lerp(target,.018);g.position.y=Math.abs(Math.sin(t*4+p.phase))*.025;g.rotation.y=Math.sin(t*.35+p.phase)*.25;p.legs.forEach((l,j)=>l.rotation.x=moving?Math.sin(t*6+p.phase+j)*.35:0)});renderer.render(scene,camera);characterGroups.forEach(g=>{let v=new THREE.Vector3(0,2.15,0);g.localToWorld(v);v.project(camera);let x=(v.x*.5+.5)*mount.clientWidth,y=(-v.y*.5+.5)*mount.clientHeight;g.userData.label.style.position='absolute';g.userData.label.style.left=x+'px';g.userData.label.style.top=y+'px';g.userData.label.style.transform='translate(-50%,-100%)'})}
+animate();new ResizeObserver(()=>{let w=mount.clientWidth,h=mount.clientHeight;renderer.setSize(w,h);camera.left=-h/w*7.2;camera.right=h/w*7.2;camera.top=7.2;camera.bottom=-7.2;camera.updateProjectionMatrix()}).observe(mount);
+setInterval(()=>$('sceneClock').textContent='LIVE · '+timeNow(),1000);
+
+// GitHub self-updater: requires the companion localhost Python server.
+const UPDATE_TOKEN='drama-studio-local-update-2026';
+let pendingUpdateHtml=null;
+const updateUrlInput=$('githubRawUrl'),updateMessage=$('updateMessage'),updaterStatus=$('updaterStatus');
+updateUrlInput.value=localStorage.getItem('drama_github_raw_url')||'';
+async function updaterHealth(){try{let r=await fetch('/__health',{cache:'no-store'});if(!r.ok)throw Error('local updater unavailable');let j=await r.json();updaterStatus.textContent='UPDATER ONLINE';updateMessage.textContent='Local updater พร้อมใช้งาน · '+j.file;return true}catch(e){updaterStatus.textContent='UPDATER OFFLINE';updateMessage.textContent='ยังไม่ได้เปิดผ่าน run_studio.py กรุณาใช้คำสั่ง python run_studio.py แทน http.server';return false}}
+$('saveUpdateUrl').onclick=()=>{let u=updateUrlInput.value.trim();if(!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[\w./-]+\.html(?:\?.*)?$/.test(u)){toast('กรุณาใส่ GitHub Raw URL ที่ถูกต้องของไฟล์ .html');return}localStorage.setItem('drama_github_raw_url',u);toast('บันทึก GitHub URL แล้ว')};
+$('checkUpdate').onclick=async()=>{let u=updateUrlInput.value.trim()||localStorage.getItem('drama_github_raw_url')||'';if(!u){toast('กรุณาใส่ GitHub Raw URL ก่อน');return}if(!await updaterHealth())return;$('checkUpdate').disabled=true;$('installUpdate').disabled=true;pendingUpdateHtml=null;try{let r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('GitHub ตอบกลับ HTTP '+r.status);let html=await r.text();if(!html.includes('AI DRAMA PRODUCTION STUDIO')||!html.includes('</html>')||html.length<20000)throw Error('ไฟล์จาก GitHub ไม่ผ่านการตรวจสอบ');if(html===document.documentElement.outerHTML||html.trim()===document.documentElement.outerHTML.trim())throw Error('ไฟล์บน GitHub เหมือนเวอร์ชันปัจจุบัน');pendingUpdateHtml=html;$('installUpdate').disabled=false;updateMessage.textContent='พบไฟล์ HTML รุ่นใหม่ ('+Math.round(html.length/1024)+' KB) · พร้อมติดตั้งหลังสำรองไฟล์เดิม';toast('พบเวอร์ชันใหม่')}catch(e){updateMessage.textContent='ตรวจสอบไม่สำเร็จ: '+e.message;toast(e.message)}finally{$('checkUpdate').disabled=false}};
+$('installUpdate').onclick=async()=>{if(!pendingUpdateHtml)return;if(!confirm('ติดตั้งเวอร์ชันใหม่หรือไม่? ระบบจะสร้างไฟล์สำรอง .bak ก่อนแทนที่ไฟล์ปัจจุบัน'))return;$('installUpdate').disabled=true;try{let r=await fetch('/__update',{method:'POST',headers:{'Content-Type':'text/html; charset=utf-8','X-Update-Token':UPDATE_TOKEN},body:pendingUpdateHtml});let j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'ติดตั้งไม่สำเร็จ');updateMessage.textContent='ติดตั้งสำเร็จ · สำรองไฟล์เดิมไว้ที่ '+j.backup+' · กำลังโหลดเวอร์ชันใหม่';pendingUpdateHtml=null;setTimeout(()=>location.reload(),1200)}catch(e){updateMessage.textContent='ติดตั้งไม่สำเร็จ: '+e.message;$('installUpdate').disabled=false;toast(e.message)}};
+updaterHealth();
+
+// UI wiring
+$('settingsBtn').onclick=()=>{$('provider').value=cfg.provider||'gemini';$('geminiKey').value=cfg.geminiKey||'';$('openaiKey').value=cfg.openaiKey||'';$('geminiModel').value=(!cfg.geminiModel||cfg.geminiModel==='gemini-2.5-flash')?'gemini-3.5-flash-lite':cfg.geminiModel;$('openaiModel').value=cfg.openaiModel||'gpt-4.1-mini';$('settingsModal').classList.add('show')};
+$('closeSettings').onclick=()=>$('settingsModal').classList.remove('show');
+$('saveSettings').onclick=()=>{cfg={provider:$('provider').value,geminiKey:$('geminiKey').value.trim(),openaiKey:$('openaiKey').value.trim(),geminiModel:$('geminiModel').value.trim()||'gemini-3.5-flash-lite',openaiModel:$('openaiModel').value.trim()};localStorage.setItem('drama_cfg',JSON.stringify(cfg));updateApiStatus();$('settingsModal').classList.remove('show');toast('บันทึกการตั้งค่าแล้ว')};
+$('produceBtn').onclick=produce;$('newProductionTop').onclick=()=>$('ideaInput').focus();$('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{libraryTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderLibrary()});
+$('viewLatest').onclick=()=>{if(projects[0])showProject(projects[0].id);else toast('ยังไม่มีผลงาน')};
+$('exportJson').onclick=()=>projects.length?download('drama_studio_all.json',JSON.stringify(projects,null,2),'application/json'):toast('ยังไม่มีผลงาน');
+$('exportTxt').onclick=()=>projects.length?download('drama_studio_all.txt',projects.map(p=>`${p.title}\n${p.idea}\n${JSON.stringify(p.output,null,2)}`).join('\n\n----------------\n\n'),'text/plain'):toast('ยังไม่มีผลงาน');
+$('resetQueue').onclick=()=>{queueState.fill(false);renderQueue();agents.forEach((a,i)=>setAgentStatus(i,'พร้อม','idle'));toast('รีเซ็ต Queue แล้ว')};
+renderQueue();renderTeam();renderLibrary();updateApiStatus();$('productionCount').textContent=String(projects.length).padStart(2,'0');
+</script>
+</body>
+</html>
